@@ -1,19 +1,25 @@
 const done={};let canWrite=false,ws=null,retry=0;
 function renderHome(){const parts=[];
  if(Q.jp)parts.push('醤油（大さじ'+Q.jp+'）','みりん（大さじ'+Q.jp+'）');
- if(Q.jp||Q.fr)parts.push('砂糖（大さじ'+(Q.jp+2*Q.fr)+'ほど。照り焼きとフランス）');
+ if(Q.jp||Q.fr)parts.push('砂糖（大さじ'+(Q.jp+2*Q.fr)+'ほど。'+(Q.jp&&Q.fr?'照り焼きとフランス':Q.jp?'照り焼き用':'フランス用')+'）');
  if(Q.de)parts.push('ケチャップ（大さじ'+3*Q.de+'ほど。ドイツのソース）');
  $('homeNote').textContent=parts.length?'持参で足りるので買わないもの：'+parts.join('・'):''}
 function renderPlan(){const q=Q,total=totalQty();
  const before=q.uk+q.it+q.us+q.jp+q.de;
  const bakeMin=before*4, ruReady=75;
- const steps=[
+ const order=['uk','it','us','jp','de'].filter(c=>q[c]>0).map(c=>P.find(p=>p.id===c).c).join('→');
+ const prep=[q.jp?'日本の鶏を照り焼きに（約15分、市販品なら切るだけ）':'',q.uk?'イギリスの具を切る':'',q.de?'ドイツのカレー入りケチャップを混ぜて、ソーセージを輪切り':''].filter(Boolean).join('。');
+ const bakeStep=['20分〜','焼き始める（'+(q.ru?'ロシア前 ':'')+before+'枚）',order+'の順。2枚目がある国は、1周目のあとに続けて焼きます。1枚約4分（焼き2〜3分＋トッピング・出し入れ・カット）で、'+before+'枚なら約'+bakeMin+'分。'+(q.uk?'イギリスを焼く間に目玉焼きを作ります。':'')];
+ const steps=[];
+ if(q.ru)steps.push(
   ['着いたら','ロシアの牛肉を電気圧力鍋に仕掛ける','昇圧・加圧25分・自然減圧・煮詰めまで70〜80分ほど。同時に窯の予熱も始めます（450℃まで約15分目安）。'],
-  ['〜20分','圧力鍋の間に下ごしらえ','日本の鶏を照り焼きに（約15分、市販品なら切るだけ）。イギリスの具を切る。ドイツのカレー入りケチャップを混ぜて、ソーセージを輪切り。'],
-  ['20分〜','焼き始める（ロシア前 '+before+'枚）','イギリス→イタリア→アメリカ→日本→ドイツの順。2枚目がある国は、1周目のあとに続けて焼きます。1枚約4分（焼き2〜3分＋トッピング・出し入れ・カット）で、'+before+'枚なら約'+bakeMin+'分。イギリスを焼く間に目玉焼きを作ります。'],
-  [(20+bakeMin)+'分〜','焼けた'+before+'枚を食べながら待つ','圧力鍋の減圧が終わったら、肉をほぐしてソースを濃いめに煮詰め、デミグラスで味を整えます。'],
-  [ruReady+'分〜','ロシアを焼く（'+q.ru+'枚）','圧力鍋が仕上がる頃です。サワークリームは焼き上がってからのせます。'],
-  ['締め','フランスのデザートピザ（'+q.fr+'枚）','りんごは色が変わるので、焼く直前に切ります。']];
+  ['〜20分','圧力鍋の間に下ごしらえ',prep?prep+'。':'窯の予熱を待ちます。']);
+ else steps.push(['着いたら','窯の予熱と下ごしらえ','窯を450℃まで予熱します（約15分目安）。'+(prep?prep+'。':'')]);
+ if(before)steps.push(bakeStep);
+ if(q.ru)steps.push(
+  [(20+bakeMin)+'分〜','焼けた'+before+'枚を食べながら待つ','圧力鍋の減圧が終わったら、肉をほぐしてデミグラスソースを加え、濃いめに煮詰めます。'],
+  [ruReady+'分〜','ロシアを焼く（'+q.ru+'枚）','圧力鍋が仕上がる頃です。サワークリームは焼き上がってからのせます。']);
+ if(q.fr)steps.push(['締め','フランスのデザートピザ（'+q.fr+'枚）','りんごは色が変わるので、焼く直前に切ります。']);
  $('planSteps').innerHTML=steps.map(([w,b,txt])=>'<li><span class="when num">'+w+'</span><div><b>'+b+'</b><p>'+txt+'</p></div></li>').join('');
  $('planTotal').textContent=total}
 function renderList(){renderHome();renderPlan();$('perPerson').textContent=totalQty();$('perPersonN').textContent=(totalQty()/10).toFixed(1);
