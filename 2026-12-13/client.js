@@ -28,8 +28,14 @@ function say(t,w){const s=$('status');s.textContent=t;s.classList.toggle('warn',
 let toastTimer=null;
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200)}
+const qtyLog=[];
+function logQty(id,from,to,who){const time=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+ const name=(P.find(p=>p.id===id)||{}).c||id;
+ qtyLog.unshift(time+' '+name+' '+from+'枚→'+to+'枚（'+who+'）');
+ const el=$('qtyHistory');if(el)el.textContent=qtyLog.slice(0,8).join(' ／ ')}
 function applyQty(id,n,send){
- Q[id]=n;
+ const from=Q[id];Q[id]=n;
+ if(from!==n)logQty(id,from,n,send?'自分':'ほかの人');
  $('totalPizzas').textContent='全'+totalQty()+'枚';
  $('totalBar').innerHTML='合計 <b>'+totalQty()+'</b> 枚';
  syncQtyInputs();renderList();pick(cur);

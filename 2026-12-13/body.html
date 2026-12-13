@@ -178,6 +178,10 @@ h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:14px}
       <textarea id="copybox" hidden readonly rows="8" aria-label="コピー用のテキスト"></textarea>
       <p class="home" id="homeNote"></p>
       <p class="home">分量は予備を含む目安です。調味料は使う分だけ持参すれば足ります。</p>
+      <h3>持ち物・道具</h3>
+      <p class="home">電気圧力鍋、フライパン（目玉焼き・照り焼き用）、ピザカッター、ミトン、タイマー、皿と取り分け用のトング、打ち粉（強力粉少々）、オリーブオイル、塩・こしょう。生地は冷凍なら使う30分前に室温に戻し、打ち粉をして手で伸ばします。</p>
+      <h3>枚数の変更履歴</h3>
+      <p class="home" id="qtyHistory">このページを開いてからの変更がここに出ます。</p>
     </section>
   </div>
 </main>
@@ -241,12 +245,12 @@ const T={
 };
 const S=[
  {g:'生地・チーズ類',i:[['dough','ピザ生地（市販）'],['mozz','モッツァレラチーズ（シュレッド）']]},
- {g:'調味料',i:[['tomato','トマトソース'],['mayo','マヨネーズ'],['curry','カレー粉'],['demi','デミグラスソース缶（1缶290gほど）'],['cinna','シナモン'],['sugarp','粉糖']]},
+ {g:'調味料',i:[['tomato','トマトソース'],['mayo','マヨネーズ'],['curry','カレー粉'],['demi','デミグラスソース缶（1缶290gほど）'],['cinna','シナモン'],['sugarp','粉糖'],['olive','オリーブオイル（あれば）'],['saltpep','塩・こしょう（あれば）'],['flour','打ち粉用の強力粉（少々）']]},
  {g:'肉・卵・乳製品',i:[['chicken','鶏もも肉'],['beef','牛肉ブロック'],['pepperoni','ペパロニ（1パック100gほど）'],['sausage','ソーセージ'],['bacon','ベーコン'],['egg','卵'],['sour','サワークリーム（1パック100gほど）'],['whip','ホイップクリームまたはバニラアイス'],['butter','バター']]},
  {g:'野菜・缶詰・その他',i:[['onion','玉ねぎ'],['mush','マッシュルーム'],['basil','バジル（1パック10gほど）'],['beans','ベイクドビーンズ缶（1缶400gほど）'],['apple','りんご'],['nori','刻み海苔']]}
 ];
 const ALL=S.flatMap(g=>g.i);
-const U={dough:'uk it us jp de ru fr',mozz:'uk it us jp de ru',tomato:'uk it us',mayo:'jp',curry:'de',demi:'ru',cinna:'fr',sugarp:'fr',
+const U={dough:'uk it us jp de ru fr',mozz:'uk it us jp de ru',tomato:'uk it us',mayo:'jp',curry:'de',demi:'ru',cinna:'fr',sugarp:'fr',olive:'it us',saltpep:'uk it us jp de ru fr',flour:'uk it us jp de ru fr',
  chicken:'jp',beef:'ru',pepperoni:'us',sausage:'uk de',bacon:'uk',egg:'uk',sour:'ru',whip:'fr',butter:'ru fr',
  onion:'jp ru',mush:'uk ru',basil:'it',beans:'uk',apple:'fr',nori:'jp'};
 const Q={uk:1,it:1,us:1,jp:1,de:1,ru:1,fr:1};
@@ -276,6 +280,9 @@ function shopQty(id){const q=Q,ceil=Math.ceil;
   case 'demi':return q.ru+'缶（ロシア用。ケチャップ＋ウスターで代用可）';
   case 'cinna':return '1瓶（使うのは小さじ'+fmtN(0.5*q.fr)+'ほど）';
   case 'sugarp':return 'あれば（使うのは小さじ'+q.fr+'ほど）';
+  case 'olive':return '仕上げ用に少々';
+  case 'saltpep':return '下味・仕上げ用';
+  case 'flour':return '生地を伸ばすとき用';
   case 'chicken':return q.jp+'枚（1枚250gほど。または焼き鳥・サラダチキン）';
   case 'beef':return '約'+500*q.ru+'g';
   case 'pepperoni':return q.us+'パック';
