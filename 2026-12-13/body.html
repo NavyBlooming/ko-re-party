@@ -1,0 +1,355 @@
+<title>7カ国ピザパーティー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a casual party among coworkers, cheerful but tidy
+   IDEA a pizzeria's order board: the oven queue on top, menu cards, then the shopping slip
+   PICTURE the 7 illustrated pizzas in a ring in oven order; tapping a pizza or card opens that pizza
+   COLOUR white ground, tomato red leads, basil green for done, cheese yellow accent
+   TYPE M PLUS Rounded 1c for titles and numbers, system sans for text
+   LAYOUT laptop: title+oven queue left, pizza right; then cards+detail left and the shared list right. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1210);--ink:light-dark(#2a1712,#f6ebe4);--soft:light-dark(#7a5d54,#c4ab9f);--red:light-dark(#c0291a,#ff6a52);--hero:light-dark(#c0291a,#a82516);--redbg:light-dark(#fdeae6,#3a1a14);--green:light-dark(#237030,#6cd17a);--greenbg:light-dark(#e8f5e9,#173020);--cheese:light-dark(#f6c445,#f6c445);--line:light-dark(#ecdcd6,#3e2c26);--card:light-dark(#fff,#241916);--border:light-dark(#9a847c,#806660)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px #ffd43d}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3,.num{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;letter-spacing:-.01em;line-height:1.15;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--hero);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,56px))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+.sub{margin:10px 0 18px;font-size:16px;opacity:.95}
+.cbar{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1.5px solid var(--border);padding:0 max(5vw,8px,env(safe-area-inset-left,0px)) 0 max(5vw,8px,env(safe-area-inset-right,0px))}
+.queue{list-style:none;margin:0 auto;padding:10px 6px;max-width:1240px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.queue li{flex:none}
+.queue button{font:inherit;font-size:15px;border:1.5px solid var(--border);border-radius:999px;padding:6px 14px 6px 6px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center;min-height:44px;white-space:nowrap}
+.queue button[aria-pressed=true]{background:var(--hero);border-color:var(--hero);color:#fff;font-weight:700}
+.queue .num{background:var(--cheese);color:#2a1712;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex:none}
+.jump{display:inline-block;margin-top:0;padding:10px 0;color:#fff;font-weight:700}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0}
+.facts li{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.6);border-radius:999px;padding:5px 14px;font-size:15px;font-weight:700}
+.ring{position:relative;width:100%;max-width:420px;justify-self:center;aspect-ratio:1}
+.ring button{position:absolute;width:33%;aspect-ratio:1;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%);transition:transform .2s}
+.ring img{width:100%;height:100%;display:block;border-radius:50%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.ring button[aria-pressed=true]{transform:translate(-50%,-50%) scale(1.14);z-index:1}
+.ring button[aria-pressed=true] img{box-shadow:0 0 0 4px #fff}
+.ring .num{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--cheese);color:#2a1712;font-size:15px;box-shadow:0 0 0 2px #fff}
+.ring .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#fff;font-weight:700;font-size:14px;line-height:1.4;pointer-events:none}
+.ring .mid b{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-size:22px}
+.main .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:10px}
+.card{border:1.5px solid var(--border);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;display:grid;grid-template-rows:1fr auto;gap:4px}
+.cardmain{font:inherit;text-align:left;border:0;background:none;color:inherit;padding:0;cursor:pointer;display:grid;grid-template-rows:auto auto auto auto 1fr auto;gap:4px;width:100%;height:100%}
+.qtyform{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin-top:8px;min-height:55px;border-top:1px solid var(--line);padding-top:10px}
+.qtyform label{font-size:13px;color:var(--soft);font-weight:700;white-space:nowrap}
+.qtyform input{font:inherit;font-size:16px;width:2.7em;flex:none;min-height:44px;padding:6px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center}
+.qtyform button.done{background:var(--green);border-color:var(--green)}
+.qtyform button{overflow:hidden}
+.qtyform button span{display:inline-block}
+.qtyform button span.flip{animation:btnflip .32s ease}
+@keyframes btnflip{from{transform:translateY(90%);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.qtyform button span.flip{animation:none}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:12;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;padding:12px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.cbar{display:flex;align-items:center;gap:8px}
+.totalchip{flex:none;display:flex;align-items:baseline;gap:3px;white-space:nowrap;padding-right:12px;border-right:1.5px solid var(--line);color:var(--soft);font-size:13px;font-weight:700}.totalchip b{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-size:26px;font-weight:800;color:var(--red);line-height:1}
+.qtyform button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:6px 12px;white-space:nowrap;flex:none;border-radius:10px;border:1.5px solid var(--hero);background:var(--hero);color:#fff;cursor:pointer}
+.card:hover{border-color:var(--red)}
+.card.on{border-color:var(--red);background:var(--redbg);box-shadow:inset 0 0 0 2px var(--red)}
+.card .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
+.card b{font-family:"M PLUS Rounded 1c",sans-serif;font-size:18px}
+.card span.p{font-size:14px;color:var(--soft)}
+.card .tm{font-size:13px;color:var(--red);font-weight:700}
+.card img{width:78%;max-width:130px;height:auto;aspect-ratio:1;justify-self:center;margin:4px 0 6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.card .g{font-size:13px;line-height:1.5;color:var(--soft)}
+.plan{background:var(--redbg)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px}
+.steps li{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start}
+.steps .when{font-size:22px;font-weight:800;color:var(--red);white-space:nowrap}
+.steps b{display:block;margin-bottom:2px}
+.steps p{margin:0;font-size:14px;color:var(--soft)}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.times span{background:var(--card);border-radius:12px;padding:10px 12px;display:grid}
+.times small{font-size:13px;color:var(--soft)}
+.times b{font-family:"M PLUS Rounded 1c",sans-serif;font-size:22px;color:var(--red)}
+.flag{width:30px;height:20px;border-radius:3px;box-shadow:0 0 0 1px var(--line);flex:none}
+.detail{scroll-margin-top:84px;margin-top:18px;border-radius:18px;background:var(--redbg);padding:clamp(16px,3vw,28px)}
+.detail h3{font-size:clamp(24px,3vw,30px);font-weight:800}
+.dhead{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.dhead img{width:min(32vw,150px);height:auto;aspect-ratio:1;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.dhead .meta{margin:6px 0 0}
+.detail ol.st{list-style:none;padding:0;counter-reset:s}
+.detail ol.st li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.detail ol.st li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--hero);color:#fff;font:800 15px "M PLUS Rounded 1c",sans-serif;margin-top:-1px}
+.dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.dact button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer}
+.dact .next{background:var(--hero);border-color:var(--hero);color:#fff;font-weight:700}
+.detail .meta{color:var(--soft);font-size:14px;margin:6px 0 16px}
+.detail h4{margin:16px 0 6px;font-size:15px;color:var(--red)}
+.detail ul{margin:0;padding-left:1.2em}
+.detail ol{margin:0;padding-left:1.4em}
+.detail li{margin:4px 0}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.shop{position:sticky;top:80px;border:1.5px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px);background:var(--card)}
+.prog{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.prog .num{font-size:36px;color:var(--green);font-weight:800}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.status{font-size:13px;color:var(--soft);min-height:1.4em}
+.status.warn{color:var(--red)}
+.grp{margin:18px 0 6px;font-size:15px;font-weight:700}
+.items{list-style:none;margin:0;padding:0}
+.items label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.items input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.items .q{color:var(--soft);font-size:14px}
+.items .done .t{text-decoration:line-through;color:var(--soft)}
+.items input:disabled+span{opacity:.8}
+.fl{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:middle}
+.mini{display:inline-block;width:21px;height:14px;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.complete{background:var(--greenbg);color:var(--green);font-weight:800;border-radius:12px;padding:10px 14px;margin:6px 0}
+#copybox{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.tools button{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer}
+.home{margin-top:16px;font-size:14px;color:var(--soft)}
+@media(max-width:860px){.hero .wrap,.main .wrap{grid-template-columns:minmax(0,1fr)}.ring{max-width:360px}.shop{position:static}}
+.totop{position:fixed;z-index:11;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font:inherit;font-size:15px;font-weight:700;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--border);background:var(--card);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.totop[hidden]{display:none}
+.tabbar{display:none}
+@media(max-width:860px){
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ .totop{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1.5px solid var(--border);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));gap:8px}
+ .tabbar button{flex:1;font:inherit;font-size:15px;font-weight:700;min-height:50px;border:0;border-radius:12px;background:none;color:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+ .tabbar button[aria-pressed=true]{background:var(--redbg);color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
+ .tabbar small{font-size:13px;font-weight:400}
+ body[data-tab=recipe] .shop{display:none}
+ body[data-tab=shop] .hero,body[data-tab=shop] .cbar,body[data-tab=shop] .plan,body[data-tab=shop] .main .wrap>section:first-child{display:none}
+ body[data-tab=shop] .main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
+}
+@media(prefers-reduced-motion:reduce){.ring button,.bar i{transition:none}}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>7カ国ピザパーティー</h1>
+      <p class="sub">7つの国の名物料理をピザで食べ比べ。ピザをタップすると作り方が開きます。</p>
+      <ul class="facts"><li>12月13日（日）</li><li>電気ピザ窯 約450℃</li><li id="totalPizzas">全7枚</li><li>市販の生地</li></ul>
+      <a class="jump" href="#shop">買い物リストへ ↓</a>
+    </div>
+    <div class="ring" id="ring" role="group" aria-label="7枚のピザ（焼く順）"></div>
+  </div>
+</header>
+
+<nav class="cbar" aria-label="ピザを選ぶ（焼く順）">
+  <span class="totalchip" id="totalBar">合計 <b>7</b> 枚</span><ol class="queue" id="queue"></ol>
+</nav>
+
+<section class="band plan">
+  <div class="wrap">
+    <h2>段取り（時間の目安）</h2>
+    <ol class="steps">
+      <li><span class="when num">着いたら</span><div><b>ロシアの牛肉を電気圧力鍋に仕掛ける</b><p>加圧25分＋自然減圧のあと、ほぐして煮詰めて約60分かかります。同時に窯の予熱も始めます。</p></div></li>
+      <li><span class="when num">〜20分</span><div><b>圧力鍋の間に下ごしらえ</b><p>日本の鶏を照り焼きに（約15分、市販品なら切るだけ）。イギリスのベーコン・ソーセージ・マッシュルームを切る。ドイツのカレー入りケチャップを混ぜて、ソーセージを輪切り。</p></div></li>
+      <li><span class="when num">20分〜</span><div><b>焼き始める</b><p>イギリス→イタリア→アメリカ→日本→ドイツの順に1枚約2〜3分。1枚目のイギリスを焼く間に、フライパンで目玉焼きを作ります。</p></div></li>
+      <li><span class="when num">35分〜</span><div><b>焼けた5枚を食べながら待つ</b><p>圧力鍋の減圧が終わったら、肉をほぐしてソースを濃いめに煮詰め、デミグラスで味を整えます。</p></div></li>
+      <li><span class="when num">60分〜</span><div><b>ロシアを焼く</b><p>圧力鍋が仕上がる頃です。サワークリームは焼き上がってからのせます。</p></div></li>
+      <li><span class="when num">締め</span><div><b>フランスのデザートピザ</b><p>りんごは色が変わるので、焼く直前に切ります。</p></div></li>
+    </ol>
+    <p class="note">時間はすべて目安です。焼き時間は窯の温度と生地で変わるので、焼き色を見て調整してください。</p>
+  </div>
+</section>
+
+<main class="band main">
+  <div class="wrap">
+    <section>
+      <h2>メニュー</h2>
+      <div class="cards" id="cards"></div>
+      <article class="detail" id="detail" aria-live="polite"></article>
+    </section>
+    <section class="shop" id="shop">
+      <h2>買い物リスト</h2>
+      <div class="prog"><span class="num" id="cnt">0</span><span id="of"></span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <p class="status" id="status">チェックの共有に接続しています…</p>
+      <p class="complete" id="complete" hidden>全部そろいました。買い出しおつかれさまです！</p>
+      <div id="list"></div>
+      <div class="tools">
+        <button type="button" id="copyLeft">まだのものをコピー</button>
+        <button type="button" id="copyAll">全部コピー</button>
+      </div>
+      <p class="status" id="toolmsg"></p>
+      <textarea id="copybox" hidden readonly rows="8" aria-label="コピー用のテキスト"></textarea>
+      <p class="home" id="homeNote"></p>
+      <p class="home">使う量はレシピからの目安です。調味料は使う分だけ持参すれば足ります。</p>
+    </section>
+  </div>
+</main>
+
+<p class="toast" id="toast" role="status"></p>
+<button type="button" class="totop" id="totop" hidden><span aria-hidden="true">▲</span> 上へ</button>
+
+<nav class="tabbar" aria-label="表示の切り替え">
+  <button type="button" data-tab="recipe" aria-pressed="true"><span aria-hidden="true">🍕</span> レシピ</button>
+  <button type="button" data-tab="shop" aria-pressed="false"><span aria-hidden="true">🛒</span> 買い物リスト <small id="navcnt"></small></button>
+</nav>
+
+<script>
+{
+const svgBg=s=>`url('data:image/svg+xml,${encodeURIComponent(s)}') center/100% 100% no-repeat`;
+const UKF=svgBg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30"><clipPath id="s"><path d="M0,0v30h60v-30z"/></clipPath><clipPath id="t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><g clip-path="url(#s)"><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></g></svg>');
+const USF=(()=>{const R=120,r=R*0.382,pts=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,d=k%2?r:R;pts.push((d*Math.cos(a)).toFixed(1)+','+(d*Math.sin(a)).toFixed(1))}
+ let st='';for(let k=0;k<13;k+=2)st+=`<rect y="${k*300}" width="7410" height="300" fill="#B31942"/>`;
+ let stars='';for(let i=0;i<9;i++){const n=i%2?5:6;for(let j=0;j<n;j++)stars+=`<use href="#st" x="${247*(i%2?2+2*j:1+2*j)}" y="${210*(i+1)}"/>`}
+ return svgBg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7410 3900"><defs><polygon id="st" points="${pts.join(' ')}" fill="#fff"/></defs><rect width="7410" height="3900" fill="#fff"/>${st}<rect width="2964" height="2100" fill="#0A3161"/>${stars}</svg>`)})();
+const P=[
+ {id:'uk',c:'イギリス',n:'フル・イングリッシュ・ブレックファスト風',g:'ベイクドビーンズとベーコン、目玉焼きは後のせ',f:UKF,r:2,t:'#b9770e',
+  m:[['ベーコン',[2,3],'枚'],['ソーセージ',2,'本'],['マッシュルーム',[2,3],'個'],['ベイクドビーンズ缶',0.5,'缶'],['卵',[1,2],'個'],['トマトソース',2,'大さじ'],['モッツァレラ',80,'g']],
+  pr:['ベーコン、ソーセージ、マッシュルームを一口大に切る。','ベイクドビーンズは汁気を切っておく。','卵はピザを焼いている間に目玉焼きにする（後のせ用）。'],
+  s:['生地にトマトソースを薄く塗る。','ベイクドビーンズ、ベーコン、ソーセージ、マッシュルーム、チーズをのせて焼く。','焼き上がりに目玉焼きをのせる（窯では固まりすぎるため後のせ）。']},
+ {id:'it',c:'イタリア',n:'マルゲリータ',g:'王道の一枚。バジルは焼き上がりに',f:'linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%)',t:'#e8433a',
+  m:[['トマトソース',3,'大さじ'],['モッツァレラ',100,'g'],['バジル',1,'パック']],
+  pr:['バジルは洗って水気を切っておく（焼き上がりにのせる）。'],
+  s:['生地にトマトソースとチーズをのせて焼く。','焼き上がりにバジルをのせる（窯に入れると黒くなる）。']},
+ {id:'us',c:'アメリカ',n:'ペパロニピザ',g:'チーズたっぷり、ペパロニを一面に',f:USF,r:1.9,t:'#c0392b',
+  m:[['ペパロニ',1,'パック'],['トマトソース',3,'大さじ'],['モッツァレラ',150,'g','（多め）']],
+  pr:['ペパロニは重なりをほぐして、並べやすくしておく。'],
+  s:['生地にトマトソース、チーズをたっぷり。','ペパロニを一面に並べて焼く。']},
+ {id:'jp',c:'日本',n:'照り焼きチキンピザ',g:'マヨネーズの格子と刻み海苔の和風',f:'radial-gradient(circle at 50% 50%,#bc002d 28%,#fff 29%)',t:'#a0522d',
+  m:[['鶏もも肉',1,'枚','（または市販の焼き鳥・サラダチキン）'],['照り焼きだれ（醤油・みりん・砂糖 各',1,'大さじ','）'],['マヨネーズ',2,'大さじ'],['刻み海苔',1,'ひとつかみ'],['モッツァレラ',80,'g'],['玉ねぎ薄切り 少量']],
+  pr:['鶏もも肉を一口大に切り、照り焼きだれ（醤油・みりん・砂糖）で焼いて絡める。市販の焼き鳥・サラダチキンなら切るだけ。','玉ねぎを薄切りにする。'],
+  s:['生地にマヨネーズを薄く塗り、玉ねぎ・鶏肉・チーズをのせて焼く。','焼き上がりにマヨネーズを格子状にかけ、刻み海苔を散らす。']},
+ {id:'de',c:'ドイツ',n:'カリーヴルスト風',g:'カレー入りケチャップと輪切りソーセージ',f:'linear-gradient(180deg,#000 33.3%,#dd0000 33.3% 66.6%,#ffce00 66.6%)',t:'#d35400',
+  m:[['ソーセージ',[2,3],'本'],['ケチャップ',3,'大さじ','＋カレー粉（ソース用）'],['モッツァレラ',80,'g'],['仕上げ用のカレー粉',0.5,'小さじ']],
+  pr:['ケチャップにカレー粉を混ぜてソースを作る。','ソーセージを輪切りにする。'],
+  s:['カレー入りケチャップソースを生地に塗る。','輪切りのソーセージとチーズをのせて焼く。','焼き上がりにカレー粉を振る。']},
+ {id:'ru',c:'ロシア',n:'ビーフストロガノフ風',g:'圧力鍋で煮た牛肉にサワークリーム',f:'linear-gradient(180deg,#fff 33.3%,#0039a6 33.3% 66.6%,#d52b1e 66.6%)',t:'#6e3b23',
+  m:[['牛肉ブロック',500,'g'],['玉ねぎ',2,'個'],['マッシュルーム',1,'パック'],['バター',20,'g'],['サワークリーム',1,'パック'],['デミグラスソース缶',1,'缶','（またはケチャップ＋ウスターソース）'],['モッツァレラ',30,'g','（少量）']],
+  pr:['牛肉を大きめに切り、玉ねぎとマッシュルームも切る。','電気圧力鍋に牛肉、玉ねぎ、マッシュルーム、バター、水か赤ワイン100mlを入れ、加圧25分＋自然減圧（到着したらすぐ仕掛ける）。','減圧が終わったら肉をほぐし、ソースは濃いめに煮詰めてデミグラスで味を整える。'],
+  s:['煮上がった牛肉を生地にのせ、チーズ少量で焼く。','焼き上がりにサワークリームをスプーンで点々とのせる（沸騰させない）。'],
+  x:'圧力鍋は到着したらすぐに仕掛けます。'},
+ {id:'fr',c:'フランス',n:'タルトタタン風デザートピザ',g:'りんごとシナモンのデザートピザ',f:'linear-gradient(90deg,#0055a4 33.3%,#fff 33.3% 66.6%,#ef4135 66.6%)',t:'#e0a030',
+  m:[['りんご',[1,2],'個'],['バター',10,'g'],['砂糖',2,'大さじ'],['シナモン',0.5,'小さじ'],['粉糖',1,'小さじ','（あれば）'],['ホイップクリームまたはバニラアイス（あれば）']],
+  pr:['りんごは色が変わるので、焼く直前に薄切りにする。','バター、砂糖、シナモンを手元に用意する。'],
+  s:['りんごにバターと砂糖をまぶし、生地に重ねて並べる。','シナモンを振って焼く（高温でキャラメルっぽくなる）。','焼き上がりに粉糖を振り、あればホイップかアイスを添える。'],
+  x:'デザートなので最後に焼いて締めます。'}
+];
+const T={
+ it:{pt:'約2分',ps:'のせるだけ',b:'約2〜3分'},
+ us:{pt:'約3分',ps:'ペパロニを並べる',b:'約2〜3分'},
+ jp:{pt:'約15分',ps:'鶏の照り焼き。市販品なら約5分',b:'約2〜3分'},
+ de:{pt:'約5分',ps:'ソースを混ぜてソーセージを輪切り',b:'約2〜3分'},
+ uk:{pt:'約10分',ps:'具を切る。目玉焼きは焼いている間に',b:'約2〜3分'},
+ ru:{pt:'約60分',ps:'圧力鍋で加圧25分＋自然減圧、ほぐして煮詰める',b:'約2〜3分'},
+ fr:{pt:'約10分',ps:'りんごの薄切り。焼く直前に',b:'約2〜3分'}
+};
+const S=[
+ {g:'生地・チーズ類',i:[['dough','ピザ生地（市販）'],['mozz','モッツァレラチーズ']]},
+ {g:'調味料',i:[['tomato','トマトソース'],['mayo','マヨネーズ'],['curry','カレー粉'],['demi','デミグラスソース缶'],['cinna','シナモン'],['sugarp','粉糖']]},
+ {g:'肉・卵・乳製品',i:[['chicken','鶏もも肉'],['beef','牛肉ブロック'],['pepperoni','ペパロニ'],['sausage','ソーセージ'],['bacon','ベーコン'],['egg','卵'],['sour','サワークリーム'],['whip','ホイップクリームまたはバニラアイス'],['butter','バター']]},
+ {g:'野菜・缶詰・その他',i:[['onion','玉ねぎ'],['mush','マッシュルーム'],['basil','バジル'],['beans','ベイクドビーンズ缶'],['apple','りんご'],['nori','刻み海苔']]}
+];
+const ALL=S.flatMap(g=>g.i);
+const U={dough:'uk it us jp de ru fr',mozz:'uk it us jp de ru',tomato:'uk it us',mayo:'jp',curry:'de',demi:'ru',cinna:'fr',sugarp:'fr',
+ chicken:'jp',beef:'ru',pepperoni:'us',sausage:'uk de',bacon:'uk',egg:'uk',sour:'ru',whip:'fr',butter:'ru fr',
+ onion:'jp ru',mush:'uk ru',basil:'it',beans:'uk',apple:'fr',nori:'jp'};
+const Q={uk:1,it:1,us:1,jp:1,de:1,ru:1,fr:1};
+const totalQty=()=>Object.values(Q).reduce((a,b)=>a+b,0);
+function fmtN(v){const r=Math.round(v*100)/100;if(Number.isInteger(r))return ''+r;
+ const whole=Math.floor(r),frac=r-whole;
+ const f={0.25:'1/4',0.5:'1/2',0.75:'3/4'}[Math.round(frac*100)/100];
+ return f?(whole?whole+'と'+f:f):''+r}
+function fmtAmt(a,n){if(Array.isArray(a))return fmtN(a[0]*n)+'〜'+fmtN(a[1]*n);return fmtN(a*n)}
+function spoonN(unit,v){return unit==='ひとつかみ'?(v===1?'ひとつかみ':'ひとつかみ×'+fmtN(v)):unit+fmtN(v)}
+function matText(m,n){const [name,amt,unit,note]=m;
+ if(amt===undefined)return name;
+ const sep=name.endsWith('各')?'':' ';
+ if(unit==='大さじ'||unit==='小さじ'||unit==='ひとつかみ'){
+  const a=Array.isArray(amt)?spoonN(unit,amt[0]*n)+'〜'+fmtN(amt[1]*n):spoonN(unit,amt*n);
+  return `${name}${sep}${a}${note||''}`}
+ const pre=unit==='g'?'約':'';
+ return `${name}${sep}${pre}${fmtAmt(amt,n)}${unit}${note||''}`}
+function shopQty(id){const q=Q,ceil=Math.ceil;
+ switch(id){
+  case 'dough':return totalQty()+'枚分';
+  case 'mozz':{const g=80*q.uk+100*q.it+150*q.us+80*q.jp+80*q.de+30*q.ru;
+   return '約'+(ceil(g*1.3/50)*50)+'g'+(q.us?'（アメリカ多め）':'')}
+  case 'tomato':{const t=2*q.uk+3*q.it+3*q.us;return ceil(t/12)+'瓶または缶（使うのは大さじ'+t+'ほど）'}
+  case 'mayo':return '1本（使うのは大さじ'+2*q.jp+'ほど）';
+  case 'curry':return '1瓶（使うのは小さじ'+fmtN(2*q.de)+'ほど）';
+  case 'demi':return q.ru+'缶（ロシア用。ケチャップ＋ウスターで代用可）';
+  case 'cinna':return '1瓶（使うのは小さじ'+fmtN(0.5*q.fr)+'ほど）';
+  case 'sugarp':return 'あれば（使うのは小さじ'+q.fr+'ほど）';
+  case 'chicken':return q.jp+'枚（または焼き鳥・サラダチキン）';
+  case 'beef':return '約'+500*q.ru+'g';
+  case 'pepperoni':return q.us+'パック';
+  case 'sausage':return (2*q.uk+2*q.de)+'〜'+(2*q.uk+3*q.de)+'本（イギリス＋ドイツ）';
+  case 'bacon':return 3*q.uk+'〜'+4*q.uk+'枚';
+  case 'egg':return 2*q.uk+'個';
+  case 'sour':return q.ru+'パック';
+  case 'whip':return 'あれば'+ceil(q.fr/2)+'本（タルトタタン用）';
+  case 'butter':return '（使うのは'+(20*q.ru+10*q.fr)+'gほど）';
+  case 'onion':{const o=2*q.ru+Math.max(0,q.jp-1);return Math.max(o,q.jp?1:0)+'個'}
+  case 'mush':return '約'+(50*q.uk+100*q.ru)+'g（イギリス＋ロシア）';
+  case 'basil':return q.it+'パック（傷みやすいので当日朝か、水に挿して常温）';
+  case 'beans':return ceil(q.uk/2)+'缶';
+  case 'apple':return ceil(1.5*q.fr)+'個';
+  case 'nori':return '（使うのは'+spoonN('ひとつかみ',q.jp)+'ほど）';
+ }
+ return ''}
+function shopVisible(id){return U[id].split(' ').some(c=>Q[c]>0)}
+const flags=id=>`<span class="fl">${U[id].split(' ').map(c=>{const p=P.find(q=>q.id===c);return `<i class="mini" style="background:${p.f};width:${14*(p.r||1.5)}px" title="${p.c}" role="img" aria-label="${p.c}"></i>`}).join('')}</span>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let cur='uk';
+
+$('queue').innerHTML=P.map((p,k)=>`<li><button type="button" data-id="${p.id}"><span class="num">${k+1}</span><i class="mini" style="background:${p.f};width:${14*(p.r||1.5)}px"></i>${p.c}</button></li>`).join('');
+const IMG=id=>`/img/${id}.webp`;
+function renderCards(){$('cards').innerHTML=P.map((p,k)=>`<div class="card${p.id===cur?' on':''}" data-card="${p.id}"><button type="button" class="cardmain" data-id="${p.id}" aria-pressed="${p.id===cur}"><span class="top"><span>${k+1}枚目</span><span class="flag" style="background:${p.f};width:${20*(p.r||1.5)}px"></span></span><img src="${IMG(p.id)}" alt="" width="130" height="130" loading="lazy"><b>${p.c}</b><span class="p">${p.n}</span><span class="g">${p.g}</span><span class="tm">下準備 ${T[p.id].pt}</span></button><form class="qtyform" data-qty="${p.id}"><label for="qty-${p.id}">枚数</label><input id="qty-${p.id}" type="number" inputmode="numeric" min="0" max="20" step="1" value="${Q[p.id]}"><button type="submit"><span>適用</span></button></form></div>`).join('')}
+renderCards();
+// 入力中・未適用の枚数欄は上書きしない（ほかの人の更新で入力が消えないように）
+function syncQtyInputs(){P.forEach(p=>{const el=$('qty-'+p.id);if(!el||el===document.activeElement||el.dataset.dirty)return;el.value=Q[p.id]})}
+$('cards').addEventListener('input',e=>{if(e.target.matches('.qtyform input'))e.target.dataset.dirty='1'});
+
+// 表紙は7枚を焼く順に時計回りで丸く並べる（1枚目が上）
+$('ring').innerHTML=P.map((p,k)=>{const a=k/P.length*2*Math.PI-Math.PI/2;
+ return `<button type="button" data-id="${p.id}" style="left:${(50+36*Math.cos(a)).toFixed(1)}%;top:${(50+36*Math.sin(a)).toFixed(1)}%;width:28%"><img src="${IMG(p.id)}" alt="${k+1}枚目 ${p.c}：${p.n}" width="200" height="200"><span class="num" aria-hidden="true" style="left:${(50+47*Math.cos(a)).toFixed(1)}%;top:${(50+47*Math.sin(a)).toFixed(1)}%">${k+1}</span></button>`}).join('')+'<span class="mid" aria-hidden="true">焼く順<b>1→7</b></span>';
+
+function recipeText(p,k){return `${k+1}枚目 ${p.c}：${p.n}（${Q[p.id]}枚分）\n\n材料\n${p.m.map(x=>'・'+matText(x,Q[p.id])).join('\n')}\n\n下準備\n${p.pr.map(x=>'・'+x).join('\n')}\n\n作り方\n${p.s.map((x,i)=>`${i+1}. ${x}`).join('\n')}${p.x?'\n\n'+p.x:''}`}
+function pick(id){cur=id;const p=P.find(q=>q.id===id),k=P.indexOf(p),nx=P[k+1];
+ document.querySelectorAll('[data-id]').forEach(el=>{if(el.tagName==='BUTTON')el.setAttribute('aria-pressed',el.dataset.id===id)});
+ document.querySelectorAll('[data-card]').forEach(el=>el.classList.toggle('on',el.dataset.card===id));
+ $('detail').innerHTML=`<div class="dhead"><img src="${IMG(id)}" alt="" width="150" height="150"><div><h3>${p.c}：${p.n}</h3><p class="meta">${k+1}枚目に焼く・${p.g}・${Q[id]}枚分</p></div></div><div class="times"><span><small>下準備</small><b>${T[id].pt}</b><small>${T[id].ps}</small></span><span><small>窯で焼く</small><b>${T[id].b}</b><small>様子を見て調整</small></span></div><h4>材料</h4><ul>${p.m.map(x=>`<li>${matText(x,Q[id])}</li>`).join('')}</ul><h4>下準備</h4><ul>${p.pr.map(x=>`<li>${x}</li>`).join('')}</ul><h4>作り方</h4><ol class="st">${p.s.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>${p.x?`<p class="note">${p.x}</p>`:''}<div class="dact"><button type="button" id="rcopy">このレシピをコピー</button>${nx?`<button type="button" class="next" data-next="${nx.id}">次は ${nx.c}（${k+2}枚目）→</button>`:''}</div><p class="status" id="rmsg"></p><textarea id="rbox" hidden readonly rows="8" aria-label="コピー用のテキスト" style="font:inherit;width:100%"></textarea>`;}
+function go(id){pick(id);
+ document.querySelector(`#queue [data-id="${id}"]`).scrollIntoView({block:'nearest',inline:'nearest'});
+ const r=$('detail').getBoundingClientRect(),barB=document.querySelector('.cbar').getBoundingClientRect().bottom;if(r.top<barB||r.top>innerHeight-120)$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+document.addEventListener('click',async e=>{
+ const n=e.target.closest('[data-next]');if(n){go(n.dataset.next);return}
+ if(e.target.closest('#rcopy')){const p=P.find(q=>q.id===cur),txt=recipeText(p,P.indexOf(p)),box=$('rbox');
+  try{await navigator.clipboard.writeText(txt);box.hidden=true;$('rmsg').textContent='コピーしました。'}
+  catch(err){box.value=txt;box.hidden=false;box.select();$('rmsg').textContent='自動でコピーできなかったので、下の文字を長押しでコピーしてください。'}
+  return}
+ const t=e.target.closest('[data-id]');if(!t||t.closest('#list'))return;go(t.dataset.id)});
+pick(cur);
+
+// スマホ幅では下のタブでレシピと買い物リストを切り替える。タブごとにスクロール位置を覚える
+const narrow=matchMedia('(max-width:860px)'),pos={recipe:0,shop:0};
+function setTab(t){const now=document.body.dataset.tab;if(now===t)return;if(now)pos[now]=scrollY;
+ document.body.dataset.tab=t;document.querySelectorAll('.tabbar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));
+ try{sessionStorage.setItem('tab',t)}catch(e){}
+ if(narrow.matches)scrollTo(0,pos[t])}
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
+document.querySelector('a.jump').addEventListener('click',e=>{if(narrow.matches){e.preventDefault();setTab('shop')}});
+let saved=null;try{saved=sessionStorage.getItem('tab')}catch(e){}
+setTab(saved==='shop'?'shop':'recipe');
+
+const totop=$('totop'),showTop=()=>{totop.hidden=scrollY<600};
+addEventListener('scroll',showTop,{passive:true});showTop();
+totop.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+
+/*CLIENT*/
+}
+</script>
