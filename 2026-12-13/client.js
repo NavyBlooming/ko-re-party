@@ -16,7 +16,7 @@ function renderPlan(){const q=Q,total=totalQty();
   ['締め','フランスのデザートピザ（'+q.fr+'枚）','りんごは色が変わるので、焼く直前に切ります。']];
  $('planSteps').innerHTML=steps.map(([w,b,txt])=>'<li><span class="when num">'+w+'</span><div><b>'+b+'</b><p>'+txt+'</p></div></li>').join('');
  $('planTotal').textContent=total}
-function renderList(){renderHome();renderPlan();
+function renderList(){renderHome();renderPlan();$('perPerson').textContent=totalQty();$('perPersonN').textContent=(totalQty()/10).toFixed(1);
  $('list').innerHTML=S.map(g=>{const rows=g.i.filter(([id])=>shopVisible(id));
   return rows.length?`<p class="grp">${g.g}</p><ul class="items">${rows.map(([id,t])=>`<li><label id="row-${id}"><input type="checkbox" id="chk-${id}" data-k="${id}"><span><span class="t">${t}</span> <span class="q">${shopQty(id)}</span>${flags(id)}</span></label></li>`).join('')}</ul>`:''}).join('');
  paint()}
