@@ -294,7 +294,7 @@ function shopQty(id){const q=Q,ceil=Math.ceil;
   case 'sour':return q.ru+'パック';
   case 'whip':return 'あれば'+ceil(q.fr/2)+'本（タルトタタン用）';
   case 'butter':return '（使うのは'+(20*q.ru+10*q.fr)+'gほど）';
-  case 'onion':{const o=2*q.ru+Math.max(0,q.jp-1);return Math.max(o,q.jp?1:0)+'個'}
+  case 'onion':{const o=q.ru+Math.max(0,q.jp-1);return Math.max(o,q.jp?1:0)+'個'}
   case 'mush':return '約'+(50*q.uk+100*q.ru)+'g（1パック100g目安で'+ceil((50*q.uk+100*q.ru)/100)+'パック。イギリス＋ロシア）';
   case 'basil':return q.it+'パック（傷みやすいので当日朝か、水に挿して常温）';
   case 'beans':return ceil(q.uk/2)+'缶';
