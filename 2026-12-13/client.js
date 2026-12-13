@@ -4,7 +4,19 @@ function renderHome(){const parts=[];
  if(Q.jp||Q.fr)parts.push('砂糖（大さじ'+(Q.jp+2*Q.fr)+'ほど。照り焼きとフランス）');
  if(Q.de)parts.push('ケチャップ（大さじ'+3*Q.de+'ほど。ドイツのソース）');
  $('homeNote').textContent=parts.length?'持参で足りるので買わないもの：'+parts.join('・'):''}
-function renderList(){renderHome();
+function renderPlan(){const q=Q,total=totalQty();
+ const before=q.uk+q.it+q.us+q.jp+q.de;
+ const bakeMin=before*4, ruReady=75;
+ const steps=[
+  ['着いたら','ロシアの牛肉を電気圧力鍋に仕掛ける','昇圧・加圧25分・自然減圧・煮詰めまで70〜80分ほど。同時に窯の予熱も始めます（450℃まで約15分目安）。'],
+  ['〜20分','圧力鍋の間に下ごしらえ','日本の鶏を照り焼きに（約15分、市販品なら切るだけ）。イギリスの具を切る。ドイツのカレー入りケチャップを混ぜて、ソーセージを輪切り。'],
+  ['20分〜','焼き始める（ロシア前 '+before+'枚）','イギリス→イタリア→アメリカ→日本→ドイツの順。2枚目がある国は、1周目のあとに続けて焼きます。1枚約4分（焼き2〜3分＋トッピング・出し入れ・カット）で、'+before+'枚なら約'+bakeMin+'分。イギリスを焼く間に目玉焼きを作ります。'],
+  [(20+bakeMin)+'分〜','焼けた'+before+'枚を食べながら待つ','圧力鍋の減圧が終わったら、肉をほぐしてソースを濃いめに煮詰め、デミグラスで味を整えます。'],
+  [ruReady+'分〜','ロシアを焼く（'+q.ru+'枚）','圧力鍋が仕上がる頃です。サワークリームは焼き上がってからのせます。'],
+  ['締め','フランスのデザートピザ（'+q.fr+'枚）','りんごは色が変わるので、焼く直前に切ります。']];
+ $('planSteps').innerHTML=steps.map(([w,b,txt])=>'<li><span class="when num">'+w+'</span><div><b>'+b+'</b><p>'+txt+'</p></div></li>').join('');
+ $('planTotal').textContent=total}
+function renderList(){renderHome();renderPlan();
  $('list').innerHTML=S.map(g=>{const rows=g.i.filter(([id])=>shopVisible(id));
   return rows.length?`<p class="grp">${g.g}</p><ul class="items">${rows.map(([id,t])=>`<li><label id="row-${id}"><input type="checkbox" id="chk-${id}" data-k="${id}"><span><span class="t">${t}</span> <span class="q">${shopQty(id)}</span>${flags(id)}</span></label></li>`).join('')}</ul>`:''}).join('');
  paint()}
